@@ -24,7 +24,7 @@ import {
   renderSelectedColumnsStatus,
   renderSelectedDataTable,
   renderSelectedExcelFile
-} from "./renderers.js?v=bas-import-box";
+} from "./renderers.js?v=vacant-places-filter";
 import {
   clearedExcelElements,
   columnsElements,
@@ -224,12 +224,13 @@ export function createExcelController(callbacks) {
   }
 
   function getVisibleRows() {
+    const showOnlyVacantPlaces = parseElements.showEmptyExcelPlacesInput.checked;
     return state.selectedColumnIndexes.includes(state.parsedOmradePlatsColumnIndex)
       ? state.excelRows.filter((row) => {
         const value = row[state.parsedOmradePlatsColumnIndex];
         const hasPlace = value !== null && value !== undefined && String(value).trim() !== "";
 
-        return hasPlace && (parseElements.showEmptyExcelPlacesInput.checked || !isEmptyExcelPlaceRow(row));
+        return hasPlace && isEmptyExcelPlaceRow(row) === showOnlyVacantPlaces;
       })
       : state.excelRows;
   }
@@ -284,6 +285,7 @@ export function createExcelController(callbacks) {
       sortColumnIndex: state.selectedTableSortColumnIndex,
       sortDirection: state.selectedTableSortDirection,
       duplicatePlaces,
+      showOnlyVacantPlaces: parseElements.showEmptyExcelPlacesInput.checked,
       elements: selectedTableElements,
       getColumnDisplayName,
       isDuplicateRow: (row) => hasDuplicatePlace(row, duplicatePlaceCodes, state.parsedOmradePlatsColumnIndex),

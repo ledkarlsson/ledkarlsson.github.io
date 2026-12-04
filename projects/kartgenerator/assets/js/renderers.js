@@ -298,6 +298,7 @@ export function renderSelectedDataTable({
   sortColumnIndex,
   sortDirection,
   duplicatePlaces,
+  showOnlyVacantPlaces = false,
   elements,
   getColumnDisplayName,
   isDuplicateRow,
@@ -307,6 +308,7 @@ export function renderSelectedDataTable({
 
   table.replaceChildren();
   title.textContent = "Vald data";
+  meta.hidden = true;
 
   if (selectedColumnIndexes.length === 0) {
     meta.textContent = "Välj kolumner för att skapa en tabell.";
@@ -316,7 +318,8 @@ export function renderSelectedDataTable({
   }
 
   if (visibleRowCount === 0) {
-    meta.textContent = "Inga datarader hittades under rubrikraden.";
+    meta.textContent = showOnlyVacantPlaces ? "Inga lediga platser i underlaget." : "Inga datarader hittades under rubrikraden.";
+    meta.hidden = !showOnlyVacantPlaces;
     duplicateWarning.hidden = true;
     wrap.hidden = true;
     return;

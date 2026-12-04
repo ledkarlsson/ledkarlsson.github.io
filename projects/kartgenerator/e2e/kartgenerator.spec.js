@@ -153,10 +153,11 @@ test("genererar karta från nedladdade exempelfiler och visar saknad BAS-rad", a
     await expect(page.locator("#selected-table")).toContainText("51");
     await expect(page.locator("#selected-table tbody tr")).toHaveCount(4);
 
-    await page.locator("#show-empty-excel-places").check();
-    await expect(page.locator("#table-title")).toHaveText("Vald data (7 rader)");
-    await expect(page.locator("#selected-table tbody tr")).toHaveCount(7);
+    await page.getByRole("checkbox", { name: "Visa bara lediga platser" }).check();
+    await expect(page.locator("#table-title")).toHaveText("Vald data (3 rader)");
+    await expect(page.locator("#selected-table tbody tr")).toHaveCount(3);
     await expect(page.locator("#selected-table")).toContainText("56");
+    await expect(page.locator("#selected-table")).not.toContainText("Pelleson");
 
     await page.locator("#show-empty-excel-places").uncheck();
     await expect(page.locator("#table-title")).toHaveText("Vald data (4 rader)");
@@ -296,7 +297,7 @@ test("genererar karta från nedladdade exempelfiler och visar saknad BAS-rad", a
     const generatedXmlBeforeEmptyToggle = generatedXmlWithBasInfo;
 
     await page.locator("#show-empty-excel-places").check();
-    await expect(page.locator("#table-title")).toHaveText("Vald data (7 rader)");
+    await expect(page.locator("#table-title")).toHaveText("Vald data (3 rader)");
     expect(await frame.locator("#loaded-xml").textContent()).toBe(generatedXmlBeforeEmptyToggle);
 
     await page.locator("#show-empty-excel-places").uncheck();
@@ -402,6 +403,50 @@ test("genererar karta från nedladdade exempelfiler och visar saknad BAS-rad", a
 
     expect(generatedPngDownload.suggestedFilename()).toMatch(/genererad\.png$/);
   });
+});
+
+test("filtrerar BAS-tabellen till platser utan medlem eller båt", async ({ page }) => {
+  await openKartgenerator(page);
+
+  async function importBas(places) {
+    await page.evaluate((places) => {
+      const area = "Brygga A";
+      const defaults = {
+        area, category: "Sommar", firstName: "", lastName: "", boat: "",
+        width: "3", length: "8", boatWidth: "", boatLength: ""
+      };
+      document.dispatchEvent(new CustomEvent("koppla:bas:request", { detail: {
+        requestId: "vacancy-test",
+        operation: "stage",
+        payload: {
+          version: 1, area, club: "Testklubb", capturedAt: "2026-11-01T12:00:00Z",
+          rows: places.map((place) => ({ ...defaults, ...place }))
+        }
+      } }));
+    }, places);
+  }
+
+  const occupiedPlaces = [
+    { place: "1", firstName: "Anna", lastName: "Andersson" },
+    { place: "2", lastName: "Bengtsson" },
+    { place: "3", boat: "Testbåt" }
+  ];
+  const filter = page.getByRole("checkbox", { name: "Visa bara lediga platser" });
+  const rows = page.locator("#selected-table tbody tr");
+  await importBas(occupiedPlaces);
+  await expect(rows).toHaveCount(3);
+
+  await filter.check();
+  await expect(rows).toHaveCount(0);
+  await expect(page.getByText("Inga lediga platser i underlaget.")).toBeVisible();
+
+  await importBas([...occupiedPlaces, { place: "4" }]);
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first().locator("td").first()).toHaveText("Brygga A / 4");
+
+  await filter.uncheck();
+  await expect(rows).toHaveCount(3);
+  await expect(rows.first()).toContainText("Andersson");
 });
 
 test("tolkar mixad brygga, varv och vinterplats vid filuppladdning från disk", async ({ page }) => {
