@@ -5,8 +5,40 @@ import {
   handleDrawioMessage,
   loadDrawioXml,
   loadDrawioXmlWhenVisible,
-  postDrawioMessage
+  postDrawioMessage,
+  suppressContextMenuAfterMapPan
 } from "../assets/js/drawio-embed.js";
+
+describe("suppressContextMenuAfterMapPan", () => {
+  function setUpFrame() {
+    const host = document.implementation.createHTMLDocument();
+    const frame = host.createElement("iframe");
+    host.body.append(frame);
+    suppressContextMenuAfterMapPan(frame);
+    return { frame, outside: host.body };
+  }
+
+  function dispatchMouseEvent(target, type, options) {
+    return target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, ...options }));
+  }
+
+  it("suppresses the menu when a right-button drag ends outside the map", () => {
+    const { frame, outside } = setUpFrame();
+    dispatchMouseEvent(frame, "pointerout", { buttons: 2 });
+    dispatchMouseEvent(outside, "pointerup", { button: 2 });
+
+    expect(dispatchMouseEvent(outside, "contextmenu", { button: 2 })).toBe(false);
+    expect(dispatchMouseEvent(outside, "contextmenu", { button: 2 })).toBe(true);
+  });
+
+  it("allows a new right click on the page even after a drag has left the map", () => {
+    const { frame, outside } = setUpFrame();
+    dispatchMouseEvent(frame, "pointerout", { buttons: 2 });
+    dispatchMouseEvent(outside, "pointerdown", { button: 2, buttons: 2 });
+
+    expect(dispatchMouseEvent(outside, "contextmenu", { button: 2 })).toBe(true);
+  });
+});
 
 describe("ensureDrawioPageIds", () => {
   it("wraps a bare model with a stable page ID for subsequent merges", () => {

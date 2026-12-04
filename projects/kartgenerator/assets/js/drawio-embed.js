@@ -10,6 +10,27 @@ export const drawioEditorConfig = {
   `
 };
 
+export function suppressContextMenuAfterMapPan(frame) {
+  const document = frame.ownerDocument;
+  let rightButtonLeftFrame = false;
+
+  // The host can see the pointer leave the iframe, but not the press inside it.
+  frame.addEventListener("pointerout", (event) => {
+    rightButtonLeftFrame = (event.buttons & 2) !== 0;
+  });
+
+  document.addEventListener("pointerdown", () => {
+    rightButtonLeftFrame = false;
+  }, true);
+
+  document.addEventListener("contextmenu", (event) => {
+    if (rightButtonLeftFrame && event.button === 2) {
+      rightButtonLeftFrame = false;
+      event.preventDefault();
+    }
+  });
+}
+
 export function ensureDrawioPageIds(xml) {
   const documentXml = new DOMParser().parseFromString(xml, "application/xml");
   let file = documentXml.documentElement;

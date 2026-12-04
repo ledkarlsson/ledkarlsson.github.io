@@ -5,8 +5,9 @@ import {
   ensureDrawioPageIds,
   handleDrawioMessage,
   loadDrawioXmlWhenVisible,
-  postDrawioMessage
-} from "./drawio-embed.js?v=preserve-map-zoom";
+  postDrawioMessage,
+  suppressContextMenuAfterMapPan
+} from "./drawio-embed.js?v=map-pan-context-menu";
 import {
   createCleanDrawioXml,
   createDrawioXmlWithHighlightedDuplicatePlaces,
@@ -417,6 +418,8 @@ export function createDrawioController(callbacks) {
   }
 
   function bindEvents(downloadActions) {
+    suppressContextMenuAfterMapPan(drawioElements.frame);
+
     drawioElements.upload.addEventListener("change", () => {
       const [file] = drawioElements.upload.files;
 
