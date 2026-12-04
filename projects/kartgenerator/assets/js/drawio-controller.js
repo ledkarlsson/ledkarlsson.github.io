@@ -2,10 +2,11 @@ import { highlightBasMapConflicts } from "./bas-map-conflicts.js";
 import { prepareBasMap } from "./bas-import.js";
 import {
   drawioEditorConfig,
+  ensureDrawioPageIds,
   handleDrawioMessage,
   loadDrawioXmlWhenVisible,
   postDrawioMessage
-} from "./drawio-embed.js";
+} from "./drawio-embed.js?v=preserve-map-zoom";
 import {
   createCleanDrawioXml,
   createDrawioXmlWithHighlightedDuplicatePlaces,
@@ -388,7 +389,7 @@ export function createDrawioController(callbacks) {
         return;
       }
 
-      setSourceDrawioXml(createCleanDrawioXml(xml));
+      setSourceDrawioXml(createCleanDrawioXml(ensureDrawioPageIds(xml)));
       setCurrentDrawioMode("clean");
       setManualDrawioMode(false);
       callbacks.updateDuplicateMapPlacesList();

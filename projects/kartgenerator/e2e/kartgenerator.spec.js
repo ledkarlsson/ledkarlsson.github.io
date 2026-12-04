@@ -85,7 +85,7 @@ test("visar kartgeneratorns arbetsyta", async ({ page }) => {
     await expect(page.locator("#excel-example-menu")).toBeVisible();
     await expect(page.locator("#excel-example-button")).toHaveText("Exempel-Excel");
     await expect(page.locator("#drawio-frame")).toHaveAttribute("src", /configure=1/);
-    await expect(page.locator("#drawio-frame")).toHaveAttribute("src", /pages=0/);
+    await expect(page.locator("#drawio-frame")).toHaveAttribute("src", /pages=1/);
     await expect(page.getByLabel("Förhandsvisning av kartgeneratorns arbetsyta")).toContainText("Ladda upp karta");
     await expect(page.getByLabel("Förhandsvisning av kartgeneratorns arbetsyta")).toContainText("Dra och släpp en .drawio eller .drawio.xml fil här, eller klicka för att välja");
     await expect(page.locator("#drawio-example-menu")).toBeVisible();

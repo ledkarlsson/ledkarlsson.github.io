@@ -1,6 +1,6 @@
 ﻿
 import { bindBasReceiver } from "./bas-import.js?v=bas-info-panel";
-import { createDrawioController } from "./drawio-controller.js?v=bas-info-default"
+import { createDrawioController } from "./drawio-controller.js?v=preserve-map-zoom"
 import { createDiagnosticsController } from "./diagnostics-controller.js"
 import { createDownloadController } from "./download.js"
 import { createExcelController } from "./excel-controller.js?v=bas-import-box"

@@ -1,11 +1,38 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  ensureDrawioPageIds,
   exportDrawioPng,
   handleDrawioMessage,
   loadDrawioXml,
   loadDrawioXmlWhenVisible,
   postDrawioMessage
 } from "../assets/js/drawio-embed.js";
+
+describe("ensureDrawioPageIds", () => {
+  it("wraps a bare model with a stable page ID for subsequent merges", () => {
+    const model = '<mxGraphModel><root><mxCell id="1" value="12"/></root></mxGraphModel>';
+    const xml = ensureDrawioPageIds(model);
+    const updatedXml = ensureDrawioPageIds(model.replace('value="12"', 'value="Test Person"'));
+    const parser = new DOMParser();
+    const page = parser.parseFromString(xml, "application/xml").querySelector("mxfile > diagram");
+    const updatedPage = parser.parseFromString(updatedXml, "application/xml").querySelector("mxfile > diagram");
+
+    expect(page.getAttribute("id")).toBeTruthy();
+    expect(updatedPage.getAttribute("id")).toBe(page.getAttribute("id"));
+    expect(updatedPage.querySelector("mxGraphModel mxCell").getAttribute("value")).toBe("Test Person");
+    expect(ensureDrawioPageIds(xml)).toBe(xml);
+  });
+
+  it("preserves existing IDs and assigns distinct IDs to pages that lack them", () => {
+    const xml = '<mxfile><diagram id="kartgenerator-page-1"/><diagram/><diagram id=""/></mxfile>';
+    const documentXml = new DOMParser().parseFromString(ensureDrawioPageIds(xml), "application/xml");
+    const ids = Array.from(documentXml.querySelectorAll("diagram"), (page) => page.getAttribute("id"));
+
+    expect(ids[0]).toBe("kartgenerator-page-1");
+    expect(ids.every(Boolean)).toBe(true);
+    expect(new Set(ids).size).toBe(3);
+  });
+});
 
 function createFrame() {
   return {

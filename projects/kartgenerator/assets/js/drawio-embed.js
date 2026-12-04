@@ -10,6 +10,43 @@ export const drawioEditorConfig = {
   `
 };
 
+export function ensureDrawioPageIds(xml) {
+  const documentXml = new DOMParser().parseFromString(xml, "application/xml");
+  let file = documentXml.documentElement;
+
+  // draw.io merges by page ID. A bare model gets a new ID each time it is read.
+  if (file.tagName === "mxGraphModel") {
+    const model = file;
+    file = documentXml.createElement("mxfile");
+    const page = documentXml.createElement("diagram");
+    page.setAttribute("name", "Page-1");
+    documentXml.replaceChild(file, model);
+    file.appendChild(page).appendChild(model);
+  } else if (file.tagName !== "mxfile") {
+    return xml;
+  }
+
+  const pages = Array.from(file.children).filter((child) => child.tagName === "diagram");
+  const ids = new Set(pages.map((page) => page.getAttribute("id")));
+  if (!ids.has(null) && !ids.has("")) {
+    return xml;
+  }
+
+  let nextId = 1;
+  for (const page of pages) {
+    if (page.getAttribute("id")) continue;
+
+    let id;
+    do {
+      id = `kartgenerator-page-${nextId++}`;
+    } while (ids.has(id));
+    ids.add(id);
+    page.setAttribute("id", id);
+  }
+
+  return new XMLSerializer().serializeToString(documentXml);
+}
+
 export function postDrawioMessage(frame, message, targetOrigin = "https://embed.diagrams.net") {
   frame.contentWindow.postMessage(JSON.stringify(message), targetOrigin);
 }

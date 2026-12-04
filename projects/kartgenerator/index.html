@@ -164,8 +164,9 @@
           <input class="file-input" id="drawio-upload" type="file" accept=".drawio,.xml,application/xml,text/xml" />
         </label>
         <div class="drawio-viewer" id="drawio-viewer" hidden>
+          <!-- pages=1 keeps diagram IDs in draw.io autosaves so merges preserve the view. -->
           <iframe class="drawio-frame" id="drawio-frame" title="Förhandsvisning av karta"
-            data-src="https://embed.diagrams.net/?embed=1&ui=min&proto=json&configure=1&pages=0&spin=1&noSaveBtn=1&noExitBtn=1&noSaveAndExit=1&saveAndExit=0">
+            data-src="https://embed.diagrams.net/?embed=1&ui=min&proto=json&configure=1&pages=1&spin=1&noSaveBtn=1&noExitBtn=1&noSaveAndExit=1&saveAndExit=0">
           </iframe>
         </div>
         <section class="table-panel bas-conflicts-panel" id="bas-conflicts-panel" aria-labelledby="bas-conflicts-title" hidden>
@@ -246,7 +247,7 @@
     </form>
   </dialog>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script type="module" src="assets/js/kartgenerator.js?v=bas-import-box"></script>
+  <script type="module" src="assets/js/kartgenerator.js?v=preserve-map-zoom"></script>
 </body>
 
 </html>
