@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "BAS-verktyg",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Läs BAS-platser till kartgeneratorn.",
   "minimum_chrome_version": "120",
   "permissions": [
@@ -15,7 +15,17 @@
     "https://bas.batunionen.se/*",
     "https://ledkarlsson.github.io/*"
   ],
+  "icons": {
+    "16": "icon-16.png",
+    "32": "icon-32.png",
+    "48": "icon-48.png",
+    "128": "icon-128.png"
+  },
   "action": {
+    "default_icon": {
+      "16": "icon-16.png",
+      "32": "icon-32.png"
+    },
     "default_title": "BAS-verktyg",
     "default_popup": "popup.html"
   },
